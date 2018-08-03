@@ -2,8 +2,8 @@ ECHO OFF
 
 :: Please, put real values in the parameter xAuthToken
 SET url=https://oa.route4me.com/api/v1/report/settings/
-SET xAuthToken=REDACTED_EXPIRED_JWT
-SET user_id=7F9590B72CC941A49CD5348FE6002E04
+SET xAuthToken=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.LL-gggggggggggggggggggggggggggggggggggggggg
+SET user_id=7F9590B72CCccccccccccccccccccccc
 
 
 :: The example refers to the process of deleting the report settings
