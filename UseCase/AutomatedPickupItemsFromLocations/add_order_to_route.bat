@@ -8,6 +8,6 @@ ECHO ON
 
 :: The example refers to the process of inserting an existed order into an existed route by sending HTPP POST data
 
-curl -o file1.txt -k -g -X PUT -H "Content-Type: application/json" -d "@add_order_to_route_data.json" "%url%?api_key=%apikey%&route_id=%route_id%"
+curl -o file1.txt -k -g -X PUT -H "Content-Type: application/json" -d "@%~dp0..\..\Windows\Orders\add_order_to_route_data.json" "%url%?api_key=%apikey%&route_id=%route_id%"
 
 timeout /t 30
