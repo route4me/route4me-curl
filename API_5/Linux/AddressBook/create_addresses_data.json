@@ -1,0 +1,11 @@
+{
+  "data": [
+    {
+      "address_1": "273 Canal St, New York, NY 10013",
+      "address_alias": "Example contact",
+      "service_time": 300,
+      "cached_lat": 40.7191558,
+      "cached_lng": -74.0011966
+    }
+  ]
+}
