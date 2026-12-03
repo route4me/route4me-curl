@@ -2,7 +2,7 @@
 
 # Please, put real value in the parameter api_key
 
-url=https://oa.route4me.com/api/v1/user/admins
+url=https://oa.route4me.com/api/v1/user/affiliates
 
 api_key=1111111111111111111111111111111111111111111111111111111111111111
 
