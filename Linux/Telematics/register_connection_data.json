@@ -1,0 +1,7 @@
+{
+  "vendor_id": 153,
+  "name": "Example telematics connection",
+  "username": "REPLACE_WITH_VENDOR_USERNAME",
+  "password": "REPLACE_WITH_VENDOR_PASSWORD",
+  "validate_remote_credentials": "true"
+}
