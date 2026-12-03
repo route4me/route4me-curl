@@ -5,6 +5,6 @@ SET apikey=11111111111111111111111111111111
 ECHO ON
 
 :: Create and Verify Mobile Device License Record
-curl -o file1.txt -g -X POST -k -d '@device_license_record_data.json' "%URL%?api_key=%apikey%" 
+curl -o file1.txt -g -X POST -k -d "@%~dp0device_license_record_data.json" "%URL%?api_key=%apikey%" 
 
 timeout /t 30
