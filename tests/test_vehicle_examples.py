@@ -3,6 +3,8 @@
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -111,6 +113,20 @@ class VehicleExamples(unittest.TestCase):
                 for platform in ("Linux", "Windows"):
                     payload_path = requests.ROOT / f"API_5/{platform}/Vehicles/{name}_data.json"
                     self.assertEqual(json.loads(payload_path.read_text(encoding="utf-8")), payload)
+
+    @unittest.skipIf(requests.WINDOWS, "Bash basename invocation")
+    def test_payloads_from_script_directory(self):
+        for name in ("assign_vehicle", "bulk_update_vehicles", "execute_vehicle_order", "search_vehicles"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                script = requests.ROOT / "API_5/Linux/Vehicles" / (name + ".sh")
+                record = Path(tmp) / "arguments"
+                env = {**os.environ, "PATH": str(self.stubs), "CURL_ARGV_RECORD": str(record)}
+                subprocess.run([shutil.which("bash"), "-eu", script.name],
+                               cwd=script.parent, env=env, check=True, timeout=15,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                args, = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+                actual = args[args.index("--data-binary") + 1]
+                self.assertEqual(actual, "@" + str(script.with_name(name + "_data.json")))
 
     def test_environment_and_payload_file_overrides(self):
         with patch.dict(os.environ, ROUTE4ME_LICENSE_PLATE="Example & Fleet #1"):
