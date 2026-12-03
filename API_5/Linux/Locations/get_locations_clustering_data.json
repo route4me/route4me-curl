@@ -1,0 +1,9 @@
+{
+  "filters": {
+    "search_query": ""
+  },
+  "clustering": {
+    "zoom": 10
+  },
+  "with_clusters": true
+}
