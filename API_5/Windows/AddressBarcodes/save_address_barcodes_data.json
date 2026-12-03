@@ -1,0 +1,15 @@
+{
+  "route_id": "00000000000000000000000000000000",
+  "route_destination_id": 1,
+  "barcodes": [
+    {
+      "barcode": "example-package-001",
+      "lat": 40.7128,
+      "lng": -74.006,
+      "timestamp_date": 1767225600,
+      "timestamp_utc": 1767225600,
+      "scanned_at": "2026-01-01 00:00:00",
+      "scan_type": "QR-code"
+    }
+  ]
+}
