@@ -10,6 +10,6 @@ SET per_page=20
 SET context=embed
 
 ECHO ON
-curl -o "get_ebooks_embed_RESPONSE.json" -L -g -k -X GET "%host%?api_key=%apikey%&page=%page%&per_page=%per_page%&context=$context"
+curl -o "get_ebooks_embed_RESPONSE.json" -L -g -k -X GET "%host%?api_key=%apikey%&page=%page%&per_page=%per_page%&context=%context%"
 
 timeout /t 30
