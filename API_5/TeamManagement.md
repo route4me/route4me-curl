@@ -23,7 +23,8 @@ when preparing the files. Existing Windows examples remain available at their
 original paths.
 
 To read the account owner's preferred units, get the account profile, then use
-its root_member_id with get_team_user and read preferred_units. The
+its root_member_id as the member_id in the existing v4 member_get_single_subuser
+example and read preferred_units. The
 [published .NET method](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Managers/AccountProfileManagerV5.cs#L53)
 uses those two requests.
 
@@ -35,3 +36,10 @@ Both the [C implementation](https://github.com/route4me/route4me-c-sdk/blob/21e3
 and .NET use the datafeed path with session_guid, member_id and format.
 Legacy member authentication, registration, v4 member listing and update,
 and license purchase examples already exist in the Members directories.
+
+The C++ compatibility examples edit_legacy_member and delete_legacy_member
+use PUT and DELETE with a JSON body at the legacy www.route4me.com member
+endpoint. To edit, pass a file with member_id and the fields to update, such
+as member_phone. To delete, pass a file with the member_id. Both actions
+change members in your account. See the pinned [edit](https://github.com/route4me/route4me-cpp-sdk/blob/42c64e70860e7f5795752f9b84015372e6a0f219/test/EditMember.cpp)
+and [delete](https://github.com/route4me/route4me-cpp-sdk/blob/42c64e70860e7f5795752f9b84015372e6a0f219/test/DeleteMember.cpp) examples.
