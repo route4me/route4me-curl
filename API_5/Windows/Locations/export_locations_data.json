@@ -1,0 +1,15 @@
+{
+  "filters": {
+    "search_query": ""
+  },
+  "format": "csv",
+  "filename": "locations_export",
+  "columns": [
+    "address_id",
+    "address_1",
+    "address_alias",
+    "lat",
+    "lng"
+  ],
+  "tz": "America/New_York"
+}
