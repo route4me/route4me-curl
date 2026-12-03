@@ -7,7 +7,7 @@ end_date="2019-10-20"
 
 # The example refers to the process of getting the optimizations scheduled for the specified date range.
 
-curl -o file1.txt -g -X GET -k "$url?state=$state&api_key=$apikey&start_date=$start_date&end_date=$end_date" 
+curl -o file1.txt -g -X GET -k "$url?api_key=$apikey&start_date=$start_date&end_date=$end_date"
 
 echo "Finished..."
 

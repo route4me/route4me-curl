@@ -1,0 +1,27 @@
+name: Example variable regressions
+
+on:
+  pull_request:
+  push:
+    branches: [master, fix/example-variables-26]
+
+permissions:
+  contents: read
+
+jobs:
+  request-variables:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture example request variables offline
+        run: python tests/test_example_variables.py
