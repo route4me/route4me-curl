@@ -1,0 +1,16 @@
+{
+  "filter": {
+    "selected_areas": [
+      {
+        "type": "circle",
+        "value": {
+          "center": {
+            "lat": 40.7191558,
+            "lng": -74.0011966
+          },
+          "distance": 1000
+        }
+      }
+    ]
+  }
+}
