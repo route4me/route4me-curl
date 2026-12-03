@@ -1,4 +1,4 @@
-# Address-book v5 updates and exports
+# Address-book v5 creation, updates and exports
 
 The paired examples in `Linux/AddressBook` and `Windows/AddressBook` send JSON to
 `https://wh.route4me.com/modules/api/v5.0/address-book/addresses`.
@@ -11,6 +11,7 @@ finds its JSON beside the script and writes its response to the current director
 
 | Operation | Script name | Method and suffix |
 | --- | --- | --- |
+| Create one contact | `create_address` | POST (base URL) |
 | Create contacts in a batch | `create_addresses` | POST `batch-create` |
 | Update a contact by ID | `update_address` | PUT `{address_id}` |
 | Update contacts by IDs | `update_addresses` | PUT `batch-update` |
@@ -31,6 +32,13 @@ Contracts follow the official [batch-create](https://integrate.route4me.com/refe
 and [area-deletion](https://integrate.route4me.com/reference/delete-addresses-selected-areas)
 documentation and the public [Node.js address-book request definitions](https://github.com/route4me/route4me-nodejs-sdk/blob/c36b7e77a67168ad5d75a146567631833bcef875/src/resources/address-book-v5.js).
 
-Hosted Linux and Windows tests capture all nine example requests with a temporary
+The singular `create_address` example sends a contact object directly to the base
+URL. It differs from `create_addresses`, which wraps contacts in a `data` array
+and posts to `batch-create`. Its request follows the published PHP
+[addAddress method](https://github.com/route4me/route4me-php-sdk/blob/cae844c1b64852447acc6c50fe08b0c09ab909b6/src/Route4Me/V5/AddressBook/AddressBook.php#L441).
+Set `ROUTE4ME_API_KEY` to override the sample key, and optionally pass a JSON file
+as the first argument to `create_address`; otherwise it uses the adjacent sample.
+
+Hosted Linux and Windows tests capture the example requests with a temporary
 cURL substitute. They verify methods, endpoint paths, JSON structures, selection
 IDs, area filters, export names and payload-file resolution without API calls.
