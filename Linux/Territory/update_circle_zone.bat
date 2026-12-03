@@ -6,6 +6,6 @@ SET terid2=AE1B175E3AB12746125075DF8A088DC4
 
 ECHO ON
 
-curl -o file1.txt -g -k -X PUT -d '@update_circle_zone_data.json' "%url%?api_key=%apikey%&territory_id=%terid1%&territory_id=%terid2%"
+curl -o file1.txt -g -k -X PUT -d "@%~dp0update_circle_zone_data.json" "%url%?api_key=%apikey%&territory_id=%terid1%&territory_id=%terid2%"
 
 timeout /t 30
