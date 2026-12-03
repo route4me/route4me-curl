@@ -10,6 +10,6 @@ SET detailed=true
 
 SET "address=!address: =%%20!"
 
-curl -o file1.txt -g -X GET -k  "%url%?format=%format%&address=%address%&detailed=%true%&&quality=2"
+curl -o file1.txt -g -X GET -k  "%url%?format=%format%&address=%address%&detailed=%detailed%&quality=2"
 
 timeout /t 30
