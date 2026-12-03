@@ -19,6 +19,15 @@ selected vendor; edit the adjacent create/update JSON payload as needed.
 | One catalog vendor (existing) | `get_single_vendor` | Same catalog GET with `vendor_id` |
 | Vendor comparison (existing) | `get_comparisons` | Same catalog GET with comma-separated `vendors` |
 
+The production v5 list-or-fetch example is
+`API_5/Linux/Telematics/get_connections.sh` or
+`API_5/Windows/Telematics/get_connections.bat`. It sends GET to
+`https://wh.route4me.com/modules/api/v5.0/telematics/connections` with
+`ROUTE4ME_API_KEY`. Set `ROUTE4ME_CONNECTION_TOKEN` to filter for a connection;
+leave it unset to list connections. Optional `ROUTE4ME_PAGE` and
+`ROUTE4ME_PER_PAGE` default to 1 and 10. The documented bounds are page >= 1
+and per_page from 1 to 100. cURL encodes all query values.
+
 The vehicle synchronization example is
 `API_5/Linux/Vehicles/sync_pending_telematics.sh` or
 `API_5/Windows/Vehicles/sync_pending_telematics.bat`. It posts JSON to
@@ -41,13 +50,16 @@ Python's catalog lookup/list/comparison methods use the separate public catalog
 endpoint already covered by the existing scripts.
 See the pinned [Java gateway implementation](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/telematics/TelematicsManager.java).
 
-The C# `TelematicsManagerV5` list/by-token methods and their
+The older pinned C# `TelematicsManagerV5` list/by-token methods and their
 `Route4MeManagerV5` wrappers referenced by issue #57 use a SwaggerHub virtual
 server through `R4MEInfrastructureSettingsV5.TelematicsConnection`.
-Those references do not establish production routes at
-`/api/v5.0/telematics/connections` or `/api.v4/telematics.php`.
-The examples above cover the production v4 list/by-token capability; no mock
-service or inferred production route is added.
+Those pinned references alone did not establish the production v5 route.
+The current official [List Telematics Connections reference](https://integrate.route4me.com/reference/list-telematics-connections)
+does document GET `/modules/api/v5.0/telematics/connections` with API-key
+authentication and optional connection-token and pagination filters. The v5
+examples above follow that production contract. The older mock references and
+the reported `/api.v4/telematics.php` path remain distinct; they are not used by
+the examples.
 See the pinned [manager](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Managers/TelematicsManagerV5.cs)
 and [endpoint constants](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Consts.cs).
 
@@ -58,6 +70,7 @@ Its route is `/api/v5.0/vehicles/sync/pending`, not the reported
 `/api.v5/telematics/sync`.
 
 Hosted regression checks capture request arguments with network-free cURL stubs
-on Bash and native Windows cmd. They verify routing, token placement and JSON
-payloads. Existing vendor-comparison response conversion is stubbed separately;
+on Bash and native Windows cmd. They verify routing, token placement, JSON
+payloads, v5 list/filter query fields and pagination. Existing vendor-comparison
+response conversion is stubbed separately;
 these checks do not validate response formatting or provider acceptance.
