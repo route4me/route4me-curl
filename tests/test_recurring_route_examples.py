@@ -1,7 +1,10 @@
 """Capture recurring-route examples without contacting the provider."""
 
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -95,6 +98,19 @@ class RecurringRouteExamples(unittest.TestCase):
                         "from": "2030-01-01", "timestamp": 1893456000,
                     })
                 self.assertEqual(payload, payloads[name])
+
+
+    @unittest.skipIf(examples.WINDOWS, "Bash example")
+    def test_default_payload_when_launched_by_filename(self):
+        folder = examples.ROOT / "API_5/Linux/RecurringRoutes"
+        with tempfile.TemporaryDirectory() as directory:
+            record = Path(directory) / "arguments.jsonl"
+            env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(self.stubs)}
+            subprocess.run([shutil.which("bash"), "-eu", "create_schedule.sh"],
+                           cwd=folder, env=env, check=True, timeout=15)
+            args = json.loads(record.read_text(encoding="utf-8"))
+        self.assertEqual(args[args.index("-d") + 1],
+                         "@" + str(folder / "create_schedule_data.json"))
 
 
 if __name__ == "__main__":
