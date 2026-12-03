@@ -71,18 +71,20 @@ class ExampleRequests(unittest.TestCase):
         cls.stubs = Path(cls.tmp.name)
         install_stubs(cls.stubs)
 
-    def capture(self, name, *arguments):
+    def capture(self, name, *arguments, by_basename=False):
         script = ROOT / name
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / "arguments"
             env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(self.stubs)}
+            workdir = script.parent if by_basename else tmp
+            entry = script.name if by_basename else str(script)
             if WINDOWS:
-                cmd = f'"{os.environ["COMSPEC"]}" /d /c call "{script}"'
+                cmd = f'"{os.environ["COMSPEC"]}" /d /c call "{entry}"'
                 if arguments:
                     cmd += " " + subprocess.list2cmdline(arguments)
             else:
-                cmd = [shutil.which("bash"), "-eu", str(script), *arguments]
-            subprocess.run(cmd, cwd=tmp, env=env, stdout=subprocess.DEVNULL,
+                cmd = [shutil.which("bash"), "-eu", entry, *arguments]
+            subprocess.run(cmd, cwd=workdir, env=env, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=15, check=True)
             lines = record.read_text(encoding="utf-8-sig").splitlines()
             if WINDOWS:
