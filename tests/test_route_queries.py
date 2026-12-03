@@ -1,7 +1,11 @@
 """Capture route listing and custom-data requests without network calls."""
 
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 from urllib.parse import urlsplit
 
@@ -9,6 +13,23 @@ from test_example_requests import ExampleRequests, ROOT, WINDOWS
 
 
 class RouteQueries(ExampleRequests):
+    @unittest.skipIf(WINDOWS, "Bash filename-only invocation")
+    def test_payloads_when_invoked_by_basename(self):
+        for name in ("list_routes", "get_route_datatable", "get_bulk_route_custom_data"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                script = ROOT / "API_5/Linux/Routes" / (name + ".sh")
+                record = Path(tmp) / "arguments"
+                env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(self.stubs)}
+                subprocess.run([shutil.which("bash"), "-eu", script.name],
+                               cwd=script.parent, env=env, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=15, check=True)
+                args, = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+                body = args[args.index("--data-binary") + 1]
+                self.assertTrue(body.startswith("@"))
+                payload_path = (script.parent / body[1:]).resolve()
+                self.assertEqual(payload_path, (script.parent / (name + "_data.json")).resolve())
+                self.assertIsInstance(json.loads(payload_path.read_text(encoding="utf-8")), dict)
+
     def test_query_requests(self):
         cases = {
             "list_routes": ("POST", "", {"limit": ["10"], "offset": ["0"]}),
@@ -56,4 +77,5 @@ class RouteQueries(ExampleRequests):
 
 
 if __name__ == "__main__":
-    unittest.main(defaultTest="RouteQueries.test_query_requests")
+    unittest.main(defaultTest=["RouteQueries.test_query_requests",
+                               "RouteQueries.test_payloads_when_invoked_by_basename"])
