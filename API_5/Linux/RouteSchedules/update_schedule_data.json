@@ -1,0 +1,6 @@
+{
+  "name": "Example daily schedule",
+  "schedule_blacklist": [],
+  "schedule": "{\"enabled\":false,\"mode\":\"daily\"}",
+  "timezone": "America/New_York"
+}
