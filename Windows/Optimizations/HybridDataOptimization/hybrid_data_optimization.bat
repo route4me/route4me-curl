@@ -65,7 +65,7 @@ SET "hinput2=input\depots2.json"
 
 type "%hinput1%" | jq-win64 ".optimization_problem_id = \"%opt_id%\" " > "%hinput2%"
 
-START /WAIT curl -o "output/depots_RESPONSE.json" -g -X POST -k -d "@%hinput2%" %url%?api_key=%apikey%&optimization_problem_id=%opt_id%"
+START /WAIT curl -o "output/depots_RESPONSE.json" -g -X POST -k -d "@%hinput2%" "%url%?api_key=%apikey%&optimization_problem_id=%opt_id%"
 
 ::===================================================================
 
