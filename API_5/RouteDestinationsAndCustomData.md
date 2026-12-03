@@ -44,10 +44,12 @@ The examples follow the public .NET
 [custom-data manager](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Managers/RouteCustomDataManagerV5.cs)
 and [endpoint constants](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Consts.cs).
 
-These ten operations address part of issue #56. Its two custom-data-read rows
+These ten operations complement the [additional route operations](RouteOperationVariants.md)
+for issue #56. Its two custom-data-read rows
 refer to the same GET request, and its two custom-data-key rows refer to the
-same keys request. The remaining route operations in that ticket require their
-own coverage and are not claimed as implemented here.
+same keys request. The ticket's `/api.v4/route.php` labels for filtered route
+queries and the fallback table differ from the V5.1 and V5.0 endpoints used by
+the cited SDK implementations and documented in that guide.
 
 Hosted offline checks execute each new example using a recording cURL
 substitute on Linux and native Windows. They verify the expanded method, URL,

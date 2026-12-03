@@ -12,6 +12,38 @@ directories or the batch scripts in the Windows directories.
 | mark_address_visited_and_departed | PUT /api.v4/address.php. Set route and destination IDs and pass a JSON file with is_visited and is_departed. |
 | update_route_address_with_addresses | PUT /api.v4/address.php. Set route and destination IDs and pass a JSON file with addresses and, where applicable, parameters. |
 
+The following paired examples are in `API_5/Linux/Routes` and
+`API_5/Windows/Routes`. Edit their dummy API key and adjacent `*_data.json`
+files before running them. They read the JSON file beside the script, make one
+request and save `<example>_RESPONSE.json` in the working directory.
+
+| Script | Request and JSON body |
+| --- | --- |
+| get_routes_fallback_datatable | POST /modules/api/v5.0/routes/fallback/datatable with page, per_page and timezone. |
+| get_routes_by_timezone | POST /modules/api/v5.1/routes with filters.schedule_date, timezone, order_by, page and per_page. |
+| get_routes_by_created_date | POST /modules/api/v5.1/routes with filters.created_date, page and per_page. |
+| get_routes_list | POST /modules/api/v5.0/routes/list with filters.route_id. |
+
+The date-filter examples select different date properties on the same V5.1
+endpoint. Replace their date ranges with the period to retrieve. The timezone
+example includes the empty `filters.query` field used by the Java SDK; its
+scheduled-date property is `schedule_date`, not `scheduled_for`. Pagination
+settings retrieve one page and do not automatically follow later pages.
+The `/routes/list` example places the route filter in its JSON body and is
+separate from the `/routes` collection example.
+
+The fallback table follows the
+[PHP method](https://github.com/route4me/route4me-php-sdk/blob/cae844c1b64852447acc6c50fe08b0c09ab909b6/src/Route4Me/V5/Routes/AddonRoutesApi/Route.php#L221)
+and [endpoint constants](https://github.com/route4me/route4me-php-sdk/blob/cae844c1b64852447acc6c50fe08b0c09ab909b6/src/Route4Me/V5/Enum/Endpoint.php).
+The timezone request follows the Java
+[routing method](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/routing/RoutingManager.java#L192),
+[request model](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/routing/search/RouteSearch.java)
+and [filter model](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/routing/search/RouteSearchFilter.java).
+The created-date and route-list examples follow the .NET
+[manager](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Managers/RouteManagerV5.cs),
+[filter model](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/QueryTypes/V5/RouteFilterParameters.cs)
+and [route query model](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/QueryTypes/V5/RouteParametersQuery.cs).
+
 For a lookup, the JSON body can contain:
 
 ```json
