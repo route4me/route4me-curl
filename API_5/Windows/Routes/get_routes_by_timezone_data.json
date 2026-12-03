@@ -1,0 +1,18 @@
+{
+  "filters": {
+    "query": "",
+    "schedule_date": [
+      "2030-01-01",
+      "2030-01-31"
+    ]
+  },
+  "order_by": [
+    [
+      "route_created_unix",
+      "desc"
+    ]
+  ],
+  "timezone": "UTC",
+  "page": 1,
+  "per_page": 30
+}
