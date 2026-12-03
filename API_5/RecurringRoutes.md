@@ -1,8 +1,9 @@
 # Recurring routes
 
 The examples in [Linux/RecurringRoutes](Linux/RecurringRoutes) and
-[Windows/RecurringRoutes](Windows/RecurringRoutes) cover the recurring-route
-schedule operations. Each script makes one request and writes its response to
+[Windows/RecurringRoutes](Windows/RecurringRoutes), together with the
+[route-schedule examples](RouteSchedules.md), cover the recurring-route schedule
+operations. Each script makes one request and writes its response to
 `<example>_RESPONSE.json` in the current working directory.
 
 Replace the dummy API key and IDs before running an example. Edit the adjacent
@@ -23,16 +24,21 @@ All paths below are relative to
 | `get_schedules` | GET | `/schedules` |
 | `create_master_route` | POST | `/master-routes` |
 | `create_route_schedule` | POST | `/route-schedules` |
-| `delete_route_schedule_items` | DELETE | `/route-schedules/{route_id}/items` |
-| `delete_route_schedules` | DELETE | `/route-schedules/{route_id}` |
+| `RouteSchedules/delete_route_schedule_items` | DELETE | `/route-schedules/{route_id}/items` |
+| `RouteSchedules/delete_route_schedule` | DELETE | `/route-schedules/{route_id}` |
 | `get_route_schedule` | GET | `/route-schedules/{route_id}` |
-| `get_route_schedules` | GET | `/route-schedules` |
-| `update_route_schedule` | PUT | `/route-schedules/{route_id}` |
+| `RouteSchedules/list_route_schedules` | GET | `/route-schedules` |
+| `RouteSchedules/update_route_schedule` | PUT | `/route-schedules/{route_id}` |
 | `is_scheduled_route_copy` | GET | `/scheduled-routes/is-copy/{route_id}` |
 | `get_route_schedule_preview` | GET | `/route-schedules/{route_id}/preview?start=YYYY-MM-DD&end=YYYY-MM-DD` |
 | `get_schedule` | GET | `/schedules/{schedule_id}` |
 | `get_scheduled_routes_copies` | POST | `/scheduled-routes/get-copies` |
 | `replace_route_schedule` | PUT | `/route-schedules/replace/{route_id}` |
+
+Names prefixed with `RouteSchedules/` are in the sibling
+[Linux/RouteSchedules](Linux/RouteSchedules) and
+[Windows/RouteSchedules](Windows/RouteSchedules) directories. The other names
+are in `RecurringRoutes`.
 
 Creation, replacement, update and deletion scripts change account data when run
 with a valid key. Schedule deletion defaults to `with_routes=false`; change that

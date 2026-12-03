@@ -30,11 +30,7 @@ class RecurringRouteExamples(unittest.TestCase):
             ("get_schedules", "GET", "schedules"),
             ("create_master_route", "POST", "master-routes"),
             ("create_route_schedule", "POST", "route-schedules"),
-            ("delete_route_schedule_items", "DELETE", f"route-schedules/{route_id}/items"),
-            ("delete_route_schedules", "DELETE", f"route-schedules/{route_id}"),
             ("get_route_schedule", "GET", f"route-schedules/{route_id}"),
-            ("get_route_schedules", "GET", "route-schedules"),
-            ("update_route_schedule", "PUT", f"route-schedules/{route_id}"),
             ("is_scheduled_route_copy", "GET", f"scheduled-routes/is-copy/{route_id}"),
             ("get_route_schedule_preview", "GET", f"route-schedules/{route_id}/preview"),
             ("get_schedule", "GET", f"schedules/{schedule_id}"),
@@ -52,9 +48,6 @@ class RecurringRouteExamples(unittest.TestCase):
                 "member_id": 12345, "vehicle_id": vehicle_id,
             },
             "create_route_schedule": {"route_id": route_id, "schedule_uid": schedule_id},
-            "update_route_schedule": {
-                "schedule_uid": schedule_id, "member_id": 12345, "vehicle_id": vehicle_id,
-            },
             "get_scheduled_routes_copies": {
                 "route_id": route_id, "schedule_id": schedule_id, "route_date": "2030-01-01",
             },
