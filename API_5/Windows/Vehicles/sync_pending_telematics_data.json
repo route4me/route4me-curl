@@ -1,0 +1,6 @@
+{
+  "vehicle_alias": "Example telematics vehicle",
+  "r4m_telematics_gateway_connection_id": 1,
+  "r4m_telematics_gateway_vehicle_id": 2,
+  "external_telematics_vehicle_ids": 2
+}

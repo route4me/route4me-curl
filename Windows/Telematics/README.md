@@ -26,3 +26,8 @@ In this directory you can find examples for Telematics Gateway issue:
 - Input file (vendors comparison): **get_comparisons_RESPONSE.json**;
 - Filter file: **get_comparisons_filter.txt**;
 - Output file: **get_comparison.csv**
+
+## Gateway requests and vehicle synchronization
+
+See [the telematics example guide](../../Telematics.md) for the new connection
+examples, credentials to configure, and the distinction between gateway and catalog APIs.
