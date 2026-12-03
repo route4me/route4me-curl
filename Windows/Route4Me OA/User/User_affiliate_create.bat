@@ -1,7 +1,7 @@
 ECHO OFF
 
 :: Please, put real value in the parameter api_key
-SET url=https://oa.route4me.com/api/v1/user/admins
+SET url=https://oa.route4me.com/api/v1/user/affiliates
 SET api_key=1111111111111111111111111111111111111111111111111111111111111111
 
 :: The example refers to the process of creating a new affiliate
