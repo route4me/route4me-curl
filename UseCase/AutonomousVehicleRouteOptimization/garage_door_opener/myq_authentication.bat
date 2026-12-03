@@ -16,6 +16,6 @@ SET culture=en
 
 ECHO ON
 
-curl -o file1.txt -g -k -X GET "%base_url%%validation_path%?appIdappId=%appId%&username=%username%&password=%password%&securityToken=%securityToken%&culture=%culture%"
+curl -o file1.txt -g -k -X GET "%base_url%%validation_path%?appId=%appId%&username=%username%&password=%password%&securityToken=%securityToken%&culture=%culture%"
 
 timeout /t 30
