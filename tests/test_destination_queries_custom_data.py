@@ -1,7 +1,10 @@
 """Exercise destination queries and route custom data with a recording cURL."""
 
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -82,6 +85,19 @@ class DestinationQueriesAndCustomData(unittest.TestCase):
                 self.assertTrue(data_path.is_absolute())
                 payload = json.loads(data_path.read_text(encoding="utf-8"))
                 self.assertEqual(payload, payloads[name])
+
+
+    @unittest.skipIf(examples.WINDOWS, "Bash example")
+    def test_default_payload_when_launched_by_filename(self):
+        folder = examples.ROOT / "API_5/Linux/RouteDestinations"
+        with tempfile.TemporaryDirectory() as directory:
+            record = Path(directory) / "arguments.jsonl"
+            env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(self.stubs)}
+            subprocess.run([shutil.which("bash"), "-eu", "get_destinations_list.sh"],
+                           cwd=folder, env=env, check=True, timeout=15)
+            args = json.loads(record.read_text(encoding="utf-8"))
+        self.assertEqual(args[args.index("-d") + 1],
+                         "@" + str(folder / "get_destinations_list_data.json"))
 
 
 if __name__ == "__main__":
