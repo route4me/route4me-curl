@@ -83,5 +83,28 @@ class TeamAccountExamples(unittest.TestCase):
                     self.assertEqual(query, ["api_key=offline-key", *fields])
 
 
+    def test_legacy_member_write_variants(self):
+        os_name, suffix = ("Windows", ".bat") if requests.WINDOWS else ("Linux", ".sh")
+        cases = [
+            ("edit_legacy_member", "PUT", {"member_id": 73, "member_phone": "+12025550123"}),
+            ("delete_legacy_member", "DELETE", {"member_id": 73}),
+        ]
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, ROUTE4ME_API_KEY="offline-key"):
+            file = Path(directory) / "member data.json"
+            for name, method, data in cases:
+                with self.subTest(name=name):
+                    file.write_text(json.dumps(data), encoding="utf-8")
+                    argv, = self.capture(f"{os_name}/Members/{name}{suffix}", str(file))
+                    url, = [arg for arg in argv if arg.startswith("https://")]
+                    self.assertEqual(urlsplit(url).netloc, "www.route4me.com")
+                    self.assertEqual(urlsplit(url).path, "/api/member/view_users.php")
+                    self.assertEqual(self.query(argv), {"api_key": ["offline-key"]})
+                    self.assertEqual(argv[argv.index("--request") + 1], method)
+                    self.assertIn("Content-Type: application/json", argv)
+                    argument = argv[argv.index("--data-binary") + 1]
+                    self.assertEqual(argument, "@" + str(file))
+                    self.assertEqual(json.loads(Path(argument[1:]).read_text(encoding="utf-8")), data)
+
+
 if __name__ == "__main__":
     unittest.main()
