@@ -10,6 +10,6 @@ SET name=doorstate
 
 ECHO ON
 
-curl -o file1.txt -g -X GET -k "%url%?appId=%appId%&securityToken==%securityToken%&devId=%deviceId%&name=%name%"
+curl -o file1.txt -g -X GET -k "%url%?appId=%appId%&securityToken=%securityToken%&devId=%deviceId%&name=%name%"
 
 timeout /t 30
