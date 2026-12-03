@@ -12,6 +12,10 @@ import test_example_requests as requests
 
 
 EXAMPLES = [
+    "API_5/Linux/RouteBreaks/insert_break_after_elapsed_time.sh",
+    "API_5/Linux/RouteBreaks/insert_break_after_locations.sh",
+    "API_5/Linux/RouteBreaks/insert_break_after_service_time.sh",
+    "API_5/Linux/RouteBreaks/insert_break_after_travel_time.sh",
     "API_5/Linux/AddressBarcodes/save_address_barcodes.sh",
     "API_5/Linux/Customers/create_customer.sh",
     "API_5/Linux/Customers/update_customer.sh",
