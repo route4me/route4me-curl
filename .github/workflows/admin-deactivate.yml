@@ -1,0 +1,23 @@
+name: Admin JSON request regression
+
+on:
+  pull_request:
+  push:
+    branches: [master, fix/admin-deactivate-json-header-19]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-admin-json:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture the admin JSON request offline
+        run: python tests/test_admin_deactivate.py
