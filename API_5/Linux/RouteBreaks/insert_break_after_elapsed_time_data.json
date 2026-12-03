@@ -1,0 +1,15 @@
+{
+  "route_id": [
+    "11111111111111111111111111111111"
+  ],
+  "breaks": [
+    {
+      "type": "certain_number_of_total_elapsed_time",
+      "duration": 900,
+      "params": [
+        3600
+      ]
+    }
+  ],
+  "replace_existing_breaks": false
+}
