@@ -1,0 +1,15 @@
+{
+  "route_id": [
+    "11111111111111111111111111111111"
+  ],
+  "breaks": [
+    {
+      "type": "certain_number_of_locations",
+      "duration": 900,
+      "params": [
+        7
+      ]
+    }
+  ],
+  "replace_existing_breaks": false
+}
