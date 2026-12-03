@@ -1,0 +1,23 @@
+name: Subusers pagination regression
+
+on:
+  pull_request:
+  push:
+    branches: [master, fix/subusers-pagination-offset-21]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-pagination:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture the fleet request offline
+        run: python tests/test_subusers_pagination.py
