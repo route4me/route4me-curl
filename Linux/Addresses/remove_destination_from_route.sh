@@ -7,7 +7,7 @@ routedestinationid=160955262
 
 # The example refers to the process of removing an address from a route.
 
-curl -o file1.txt -g -X DELETE -k "$url?api_key=$apikey&route_id=$torouteid&route_destination_id=$routedestinationid"
+curl -o file1.txt -g -X DELETE -k "$url?api_key=$apikey&route_id=$routeid&route_destination_id=$routedestinationid"
 
 echo "Finished.."
 
