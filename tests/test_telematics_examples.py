@@ -1,8 +1,10 @@
 """Offline captures of gateway, catalog and vehicle synchronization examples."""
 
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -61,6 +63,21 @@ class TelematicsExamples(unittest.TestCase):
         result = json.loads(actual.read_text(encoding="utf-8"))
         self.assertEqual(result, json.loads(other.read_text(encoding="utf-8")))
         return result
+
+    @unittest.skipIf(requests.WINDOWS, "Bash basename invocation")
+    def test_payloads_from_script_directory(self):
+        for name, api5 in (("register_connection", False), ("update_connection", False),
+                           ("sync_pending_telematics", True)):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                folder = "API_5/Linux/Vehicles" if api5 else "Linux/Telematics"
+                script = requests.ROOT / folder / (name + ".sh")
+                record = Path(tmp) / "arguments"
+                env = {**os.environ, "PATH": str(self.stubs), "CURL_ARGV_RECORD": str(record)}
+                subprocess.run([shutil.which("bash"), "-eu", script.name],
+                               cwd=script.parent, env=env, check=True, timeout=15,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                args, = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+                self.payload(args, name, api5=api5)
 
     def test_member_registration(self):
         args = self.example("register_member")
