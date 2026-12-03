@@ -1,0 +1,23 @@
+name: Windows timestamps and payloads
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-examples:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check timestamp conversion without network access
+        shell: cmd
+        run: tests\windows\get_unix_time.bat
+      - name: Check local JSON payload paths
+        shell: pwsh
+        run: ./tests/windows/order_payload_paths.ps1
