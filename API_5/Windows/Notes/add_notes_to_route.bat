@@ -10,6 +10,6 @@ SET routeid=7D111F97D0A1009718A16F45E9498B23
 
 ECHO ON
 
-curl -o add_notes_to_route_RESPONSE.json -g -k -X POST -H "Content-Type: application/json;" -d "add_notes_to_route_data.json" "%base_url%%endpoint%?api_key=%apikey%"
+curl -o add_notes_to_route_RESPONSE.json -g -k -X POST -H "Content-Type: application/json;" -d "@%~dp0add_notes_to_route_data.json" "%base_url%%endpoint%?api_key=%apikey%"
 
 timeout /t 30
