@@ -1,0 +1,9 @@
+{
+  "clustering": {
+    "precision": 5
+  },
+  "filter": {
+    "query": "Main Street",
+    "display": "all"
+  }
+}
