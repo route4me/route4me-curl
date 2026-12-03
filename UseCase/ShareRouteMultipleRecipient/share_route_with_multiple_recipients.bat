@@ -1,14 +1,16 @@
 @ECHO OFF
-:: Single Depot, Multiple Driver, No Time Window
+SETLOCAL
+:: Share an existing route with each recipient using one request per recipient.
 
-::See video tutorial here: http://support.route4me.com/route-planning-help.php?id=manual0:tutorial2:chapter2:subchapter1
-
-SET URL=https://api.route4me.com/api.v4/optimization_problem.php
+SET URL=https://api.route4me.com/actions/route/share_route.php
 SET apikey=11111111111111111111111111111111
-SET route_path_output=Points
+SET routeid=8EC394C7D9639F694314D87ADAD1EDC8
+SET recipients=recipient1@example.com recipient2@example.com
 
 ECHO ON
 
-curl -o file1.txt -g -X POST -k -d "@new_orders_existing_customer_optimization_data.json" "%URL%?api_key=%apikey%&route_path_output=%route_path_output%" 
+FOR %%R IN (%recipients%) DO (
+    curl -o "share_route_%%R_RESPONSE.json" -g -X POST -k -F "recipient_email=%%R" "%URL%?api_key=%apikey%&route_id=%routeid%&response_format=json"
+)
 
 timeout /t 30
