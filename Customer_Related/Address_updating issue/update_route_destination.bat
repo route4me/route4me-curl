@@ -4,7 +4,7 @@ SET url=https://api.route4me.com/api.v4/address.php
 
 SET apikey=11111111111111111111111111111111
 SET routeid=E6DA23FECE9A23A097D8966BD70D39D0
-SET routedestinationid=221228840,
+SET routedestinationid=221228840
 
 :: The example refers to the process of updating a route destination by sending custom data of an address with HTTP PUT method.
 
