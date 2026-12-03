@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+: "${ROUTE4ME_API_KEY:?Set ROUTE4ME_API_KEY}"
+: "${ROUTE4ME_ROUTE_ID:?Set ROUTE4ME_ROUTE_ID}"
+: "${ROUTE4ME_DESTINATION_ID:?Set ROUTE4ME_DESTINATION_ID}"
+: "${ROUTE4ME_MEMBER_ID:?Set ROUTE4ME_MEMBER_ID}"
+
+curl --fail --silent --show-error --request PUT --header "Accept: application/json" "https://api.route4me.com/api/route/mark_address_visited.php?api_key=$ROUTE4ME_API_KEY&route_id=$ROUTE4ME_ROUTE_ID&address_id=$ROUTE4ME_DESTINATION_ID&member_id=$ROUTE4ME_MEMBER_ID&is_visited=true&format=json"

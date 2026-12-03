@@ -1,0 +1,12 @@
+{
+  "filters": {
+    "route_id": "11111111111111111111111111111111"
+  },
+  "fields": [
+    "route_destination_id",
+    "destination_name",
+    "sequence_no"
+  ],
+  "page": 1,
+  "per_page": 100
+}
