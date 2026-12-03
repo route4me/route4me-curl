@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "ADDRESS": "100 Example Street",
+      "CITY": "Columbus",
+      "STATE": "OH",
+      "ZIP": 43215,
+      "ALIAS": "Example depot"
+    }
+  ]
+}
