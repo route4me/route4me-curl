@@ -7,6 +7,6 @@ SET apikey=11111111111111111111111111111111
 
 ECHO ON
 
-curl -o member_get_subusers_RESPONSE.json -g -X GET -k "%URL%?api_key=%apikey%&ofset=0&limit=10"
+curl -o member_get_subusers_RESPONSE.json -g -X GET -k "%URL%?api_key=%apikey%&offset=0&limit=10"
 
 timeout /t 30
