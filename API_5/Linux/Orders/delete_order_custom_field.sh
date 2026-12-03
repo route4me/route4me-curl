@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# Replace the demo API key and sample IDs, filters or timestamps before use.
+url=https://wh.route4me.com/modules/api/v5.0/orders-platform/order-custom-user-fields
+apikey=11111111111111111111111111111111
+custom_field_uuid=00000000-0000-0000-0000-000000000000
+
+curl -o delete_order_custom_field_RESPONSE.json -H "Accept: application/json" -X DELETE "$url/$custom_field_uuid?api_key=$apikey"
