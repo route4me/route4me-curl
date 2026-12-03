@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "guid": "eaa",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "parts": [
+        {
+          "guid": "pav",
+          "data": {
+            "append_date_to_route_name": true
+          }
+        }
+      ]
+    }
+  ]
+}
