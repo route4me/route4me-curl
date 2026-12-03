@@ -7,9 +7,9 @@ SET apikey=11111111111111111111111111111111
 
 SET include_ab=true
 SET include_orders=false
-SET address=10700%20Heatherwood Dr%20Spotsylvania
+SET "address=10700 Heatherwood Dr Spotsylvania"
 
 ECHO ON
-curl -o autocomplete_address_RESPONSE.json -g -k -X GET "%url%?api_key=%apikey%&address=%address%&include_ab=%include_ab%&include_orders=%include_orders%"
+curl -o autocomplete_address_RESPONSE.json -g -k --get --data-urlencode "address=%address%" "%url%?api_key=%apikey%&include_ab=%include_ab%&include_orders=%include_orders%"
 
 timeout /t 30
