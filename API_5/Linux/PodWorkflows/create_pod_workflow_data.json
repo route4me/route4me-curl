@@ -1,0 +1,20 @@
+{
+  "workflow_id": "example_delivery_workflow",
+  "is_enabled": false,
+  "is_default": false,
+  "title": "Example delivery workflow",
+  "done_actions": [
+    {
+      "title": "Recipient name",
+      "type": "signeeName",
+      "required": true
+    }
+  ],
+  "failed_actions": [
+    {
+      "title": "Delivery recipient",
+      "type": "signeeName",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parameters": {
+    "algorithm_type": 1,
+    "route_name": "Prediction example",
+    "route_date": 1609459200,
+    "route_time": 0,
+    "rt": true,
+    "optimize": "Distance",
+    "distance_unit": "mi",
+    "device_type": "web",
+    "travel_mode": "Driving"
+  },
+  "addresses": [
+    {
+      "address": "1604 PARKRIDGE PKWY, Louisville, KY, 40214",
+      "is_depot": true,
+      "lat": 38.141598,
+      "lng": -85.793846,
+      "time": 0
+    },
+    {
+      "address": "1407 MCCOY, Louisville, KY, 40215",
+      "lat": 38.202496,
+      "lng": -85.786514,
+      "time": 300
+    }
+  ]
+}
