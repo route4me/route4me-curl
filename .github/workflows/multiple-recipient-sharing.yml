@@ -1,0 +1,23 @@
+name: Multiple recipient sharing regression
+
+on:
+  pull_request:
+  push:
+    branches: [master, fix/multiple-recipient-sharing-15]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-sharing:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture each sharing request offline
+        run: python tests/test_multiple_recipient_sharing.py
