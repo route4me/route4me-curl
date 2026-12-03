@@ -1,0 +1,8 @@
+@echo off
+setlocal
+
+SET base_url=https://wh.route4me.com/modules/api/v5.0
+SET apikey=11111111111111111111111111111111
+
+curl -o set_planned_route_status_RESPONSE.json -g -X POST -H "Accept: application/json" -H "Content-Type: application/json" -d "@%~dp0set_planned_route_status_data.json" "%base_url%/route-status/planned?api_key=%apikey%"
+exit /b %errorlevel%
