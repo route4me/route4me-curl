@@ -1,7 +1,11 @@
 """Capture recurring-route and calendar requests without modifying schedules."""
 
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 from urllib.parse import urlsplit
 
@@ -10,6 +14,23 @@ from test_example_requests import ExampleRequests, ROOT, WINDOWS
 
 class RouteSchedules(ExampleRequests):
     route_id = "00000000000000000000000000000000"
+
+    @unittest.skipIf(WINDOWS, "Bash filename-only invocation")
+    def test_payloads_when_invoked_by_basename(self):
+        for name in ("update_schedule", "update_route_schedule"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                script = ROOT / "API_5/Linux/RouteSchedules" / (name + ".sh")
+                record = Path(tmp) / "arguments"
+                env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(self.stubs)}
+                subprocess.run([shutil.which("bash"), "-eu", script.name],
+                               cwd=script.parent, env=env, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=15, check=True)
+                args, = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+                body = args[args.index("--data-binary") + 1]
+                self.assertTrue(body.startswith("@"))
+                payload_path = (script.parent / body[1:]).resolve()
+                self.assertEqual(payload_path, (script.parent / (name + "_data.json")).resolve())
+                self.assertIsInstance(json.loads(payload_path.read_text(encoding="utf-8")), dict)
 
     def script(self, name):
         return "API_5/" + ("Windows" if WINDOWS else "Linux") + "/RouteSchedules/" + name + (
@@ -90,4 +111,5 @@ class RouteSchedules(ExampleRequests):
 if __name__ == "__main__":
     unittest.main(defaultTest=["RouteSchedules.test_schedule_requests",
                                "RouteSchedules.test_multiple_route_deletions",
-                               "RouteSchedules.test_existing_calendar"])
+                               "RouteSchedules.test_existing_calendar",
+                               "RouteSchedules.test_payloads_when_invoked_by_basename"])
