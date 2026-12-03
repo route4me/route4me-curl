@@ -1,0 +1,40 @@
+name: Offline example regressions
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-example-regressions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    name: Offline examples (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run the offline Python regression files
+        run: python tests/run_regressions.py
+      - name: Check Windows timestamp conversion
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: cmd
+        run: tests\windows\get_unix_time.bat
+      - name: Check Windows JSON payload paths
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: ./tests/windows/order_payload_paths.ps1
