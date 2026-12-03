@@ -1,0 +1,8 @@
+{
+  "name": "Every other day",
+  "schedule_blacklist": [],
+  "schedule": "{\"enabled\":true,\"mode\":\"daily\",\"daily\":{\"every\":2},\"from\":\"2030-01-01\",\"timestamp\":1893456000}",
+  "timezone": "UTC",
+  "advance_interval": 1,
+  "advance_schedule_interval_days": 0
+}
