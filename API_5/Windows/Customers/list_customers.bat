@@ -1,0 +1,7 @@
+@ECHO OFF
+SETLOCAL
+
+SET apikey=11111111111111111111111111111111
+SET url=https://wh.route4me.com/modules/api/v5.0/customers/list
+
+curl -o list_customers_RESPONSE.json -X POST -H "Accept: application/json" -H "Content-Type: application/json" --data-binary "@%~dp0list_customers_data.json" "%url%?api_key=%apikey%"
