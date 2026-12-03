@@ -1,0 +1,6 @@
+{
+  "name": "Example warehouse",
+  "description": "Example location type update",
+  "is_parent_type": false,
+  "is_child_type": true
+}
