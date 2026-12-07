@@ -7,6 +7,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 import test_example_requests as requests
 
@@ -53,6 +54,7 @@ class BashPayloadPaths(unittest.TestCase):
         requests.install_stubs(cls.stubs)
 
     capture = requests.ExampleRequests.capture
+    capture_payload = requests.ExampleRequests.capture_payload
 
     def test_bundled_json_resolves_for_each_launch_location(self):
         with patch.dict(os.environ, ROUTE4ME_API_KEY="offline-key", ROUTE4ME_FACILITY_ID="sample-id"):
@@ -75,6 +77,36 @@ class BashPayloadPaths(unittest.TestCase):
                             self.assertTrue(data.startswith("@"))
                             self.assertEqual(Path(data[1:]).resolve(), payload.resolve())
                             json.loads(payload.read_text(encoding="utf-8"))
+
+    def test_staged_payload_bytes_and_curl_exit_status(self):
+        source = requests.ROOT / "API_5/Linux/Customers/create_customer.sh"
+        fixture = source.with_name("create_customer_data.json")
+        original_bytes = fixture.read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "example café & payload"
+            folder.mkdir()
+            script = folder / source.name
+            payload = folder / fixture.name
+            shutil.copyfile(source, script)
+
+            # Bash uses the example's own shell options and exit status.
+            for has_payload, curl_exit, expected_exit in [(True, 0, 0), (False, 0, 26), (True, 23, 23)]:
+                with self.subTest(has_payload=has_payload, curl_exit=curl_exit):
+                    if has_payload:
+                        shutil.copyfile(fixture, payload)
+                    else:
+                        payload.unlink()
+                    exit_code, calls, recorded_payload = self.capture_payload(script, curl_exit_code=curl_exit)
+                    self.assertEqual(exit_code, expected_exit)
+                    args, = calls
+                    payload_args = [value for value in args if value.startswith("@")]
+                    self.assertEqual(payload_args, ["@" + str(payload)])
+                    self.assertEqual(args.count("-d"), 1)
+                    self.assertEqual(args[args.index("-d") + 1], payload_args[0])
+                    self.assertEqual(args[args.index("-X") + 1], "POST")
+                    url, = [value for value in args if value.startswith("https://")]
+                    self.assertEqual(urlsplit(url).path, "/modules/api/v5.0/customers")
+                    self.assertEqual(recorded_payload, original_bytes if has_payload else None)
 
 
 if __name__ == "__main__":
