@@ -30,12 +30,28 @@ using System.IO;
 using System.Text;
 
 class Capture {
-    static void Main(string[] args) {
+    static int Main(string[] args) {
         var name = Path.GetFileNameWithoutExtension(Environment.GetCommandLineArgs()[0]);
-        if (!String.Equals(name, "curl", StringComparison.OrdinalIgnoreCase)) return;
+        if (!String.Equals(name, "curl", StringComparison.OrdinalIgnoreCase)) return 0;
         var encoded = Array.ConvertAll(args, arg => Convert.ToBase64String(Encoding.UTF8.GetBytes(arg)));
         File.AppendAllLines(Environment.GetEnvironmentVariable("CURL_ARGV_RECORD"),
                             new[] { String.Join("\\t", encoded) });
+
+        var payloadRecord = Environment.GetEnvironmentVariable("CURL_PAYLOAD_RECORD");
+        if (payloadRecord == null) return 0;
+        for (var i = 0; i + 1 < args.Length; i++) {
+            if ((args[i] == "-d" || args[i] == "--data-binary") && args[i + 1].StartsWith("@")) {
+                try {
+                    File.Copy(args[i + 1].Substring(1), payloadRecord);
+                } catch (FileNotFoundException) {
+                    return 26;
+                } catch (DirectoryNotFoundException) {
+                    return 26;
+                }
+                break;
+            }
+        }
+        return Int32.Parse(Environment.GetEnvironmentVariable("CURL_EXIT_CODE"));
     }
 }
 """, encoding="utf-8")
@@ -50,10 +66,28 @@ class Capture {
         shutil.copyfile(binary, directory / "timeout.exe")
     else:
         capture = directory / "capture.py"
-        capture.write_text(
-            "import json, os, sys\n"
-            "with open(os.environ['CURL_ARGV_RECORD'], 'a', encoding='utf-8') as f:\n"
-            "    print(json.dumps(sys.argv[1:]), file=f)\n", encoding="utf-8")
+        capture.write_text("""\
+import json
+import os
+from pathlib import Path
+import sys
+
+args = sys.argv[1:]
+with open(os.environ["CURL_ARGV_RECORD"], "a", encoding="utf-8") as record:
+    print(json.dumps(args), file=record)
+
+payload_record = os.environ.get("CURL_PAYLOAD_RECORD")
+if payload_record is not None:
+    for flag, value in zip(args, args[1:]):
+        if flag in ("-d", "--data-binary") and value.startswith("@"):
+            try:
+                contents = Path(value[1:]).read_bytes()
+            except FileNotFoundError:
+                sys.exit(26)
+            Path(payload_record).write_bytes(contents)
+            break
+    sys.exit(int(os.environ["CURL_EXIT_CODE"]))
+""", encoding="utf-8")
         curl = directory / "curl"
         curl.write_text("#!/bin/sh\nexec " + shlex.quote(sys.executable) + " -I " +
                         shlex.quote(str(capture)) + ' "$@"\n', encoding="utf-8")
@@ -61,6 +95,38 @@ class Capture {
         sleep = directory / "sleep"
         sleep.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         sleep.chmod(0o755)
+
+
+def _run_example(stubs, script, arguments=(), *, by_basename=False, curl_exit_code=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        record = Path(tmp) / "arguments"
+        env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(stubs)}
+        payload_record = Path(tmp) / "payload"
+        if curl_exit_code is not None:
+            env.update(CURL_PAYLOAD_RECORD=str(payload_record), CURL_EXIT_CODE=str(curl_exit_code))
+
+        workdir = script.parent if by_basename else tmp
+        entry = script.name if by_basename else str(script)
+        if WINDOWS:
+            cmd = f'"{os.environ["COMSPEC"]}" /d /c call "{entry}"'
+            if arguments:
+                cmd += " " + subprocess.list2cmdline(arguments)
+        else:
+            cmd = [shutil.which("bash")]
+            if curl_exit_code is None:
+                cmd.append("-eu")
+            cmd.extend([entry, *arguments])
+        result = subprocess.run(cmd, cwd=workdir, env=env, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, timeout=15,
+                                check=curl_exit_code is None)
+        lines = record.read_text(encoding="utf-8-sig").splitlines()
+        if WINDOWS:
+            calls = [[base64.b64decode(arg).decode("utf-8") for arg in line.split("\t")]
+                     for line in lines]
+        else:
+            calls = [json.loads(line) for line in lines]
+        payload = payload_record.read_bytes() if payload_record.exists() else None
+        return result.returncode, calls, payload
 
 
 class ExampleRequests(unittest.TestCase):
@@ -72,25 +138,11 @@ class ExampleRequests(unittest.TestCase):
         install_stubs(cls.stubs)
 
     def capture(self, name, *arguments, by_basename=False):
-        script = ROOT / name
-        with tempfile.TemporaryDirectory() as tmp:
-            record = Path(tmp) / "arguments"
-            env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(self.stubs)}
-            workdir = script.parent if by_basename else tmp
-            entry = script.name if by_basename else str(script)
-            if WINDOWS:
-                cmd = f'"{os.environ["COMSPEC"]}" /d /c call "{entry}"'
-                if arguments:
-                    cmd += " " + subprocess.list2cmdline(arguments)
-            else:
-                cmd = [shutil.which("bash"), "-eu", entry, *arguments]
-            subprocess.run(cmd, cwd=workdir, env=env, stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL, timeout=15, check=True)
-            lines = record.read_text(encoding="utf-8-sig").splitlines()
-            if WINDOWS:
-                return [[base64.b64decode(arg).decode("utf-8") for arg in line.split("\t")]
-                        for line in lines]
-            return [json.loads(line) for line in lines]
+        _, calls, _ = _run_example(self.stubs, ROOT / name, arguments, by_basename=by_basename)
+        return calls
+
+    def capture_payload(self, name, *, curl_exit_code=0):
+        return _run_example(self.stubs, ROOT / name, curl_exit_code=curl_exit_code)
 
     def query(self, args):
         urls = [arg for arg in args if arg.startswith(("https://", "http://"))]
