@@ -145,8 +145,9 @@ class ExampleRequests(unittest.TestCase):
         _, calls, _ = _run_example(self.stubs, ROOT / name, arguments, by_basename=by_basename)
         return calls
 
-    def capture_payload(self, name, *, curl_exit_code=0):
-        result, calls, payload = _run_example(self.stubs, ROOT / name, curl_exit_code=curl_exit_code)
+    def capture_payload(self, name, *arguments, curl_exit_code=0):
+        result, calls, payload = _run_example(self.stubs, ROOT / name, arguments,
+                                              curl_exit_code=curl_exit_code)
         return result.returncode, calls, payload
 
     def capture_diagnostics(self, name, *, curl_exit_code=0):
