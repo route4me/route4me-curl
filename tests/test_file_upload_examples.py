@@ -20,6 +20,7 @@ class FileUploadExamples(unittest.TestCase):
         requests.install_stubs(cls.stubs)
 
     capture = requests.ExampleRequests.capture
+    capture_payload = requests.ExampleRequests.capture_payload
     query = requests.ExampleRequests.query
 
     def check_request(self, name, method, endpoint, method_flag):
@@ -41,6 +42,28 @@ class FileUploadExamples(unittest.TestCase):
         payload = Path(file_arg[1:])
         self.assertTrue(payload.is_absolute())
         self.assertEqual(json.loads(payload.read_text(encoding="utf-8"))["rows"][0]["ZIP"], 43215)
+
+    def test_geocoding_preserves_single_and_bulk_payload_bytes(self):
+        platform, suffix = ("Windows", ".bat") if requests.WINDOWS else ("Linux", ".sh")
+        script = f"{platform}/File uploading/upload_geocoding_addresses{suffix}"
+        first = {"ADDRESS": "100 Example Street", "CITY": "Columbus", "STATE": "OH", "ZIP": 43215}
+        second = {**first, "ADDRESS": "200 Example Street", "ALIAS": "Café & warehouse"}
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, ROUTE4ME_API_KEY="offline-key"):
+            payload = Path(folder) / "geocoding rows.json"
+            for rows in ([first], [first, second, first]):
+                with self.subTest(row_count=len(rows)):
+                    original = json.dumps({"rows": rows}, ensure_ascii=False, indent=2).encode("utf-8")
+                    payload.write_bytes(original)
+                    exit_code, calls, recorded = self.capture_payload(script, str(payload))
+                    self.assertEqual(exit_code, 0)
+                    argv, = calls
+                    self.assertEqual(argv, [
+                        "--fail", "--silent", "--show-error", "--request", "POST",
+                        "--header", "Accept: application/json", "--header", "Content-Type: application/json",
+                        "--data-binary", "@" + str(payload),
+                        "https://api.route4me.com/actions/upload/json-geocode.php?api_key=offline-key",
+                    ])
+                    self.assertEqual(recorded, original)
 
     def test_geocoding_file_and_upload_id(self):
         with tempfile.TemporaryDirectory() as folder:
