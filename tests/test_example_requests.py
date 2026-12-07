@@ -97,7 +97,8 @@ if payload_record is not None:
         sleep.chmod(0o755)
 
 
-def _run_example(stubs, script, arguments=(), *, by_basename=False, curl_exit_code=None):
+def _run_example(stubs, script, arguments=(), *, by_basename=False, curl_exit_code=None,
+                 capture_streams=False):
     with tempfile.TemporaryDirectory() as tmp:
         record = Path(tmp) / "arguments"
         env = {**os.environ, "CURL_ARGV_RECORD": str(record), "PATH": str(stubs)}
@@ -116,17 +117,20 @@ def _run_example(stubs, script, arguments=(), *, by_basename=False, curl_exit_co
             if curl_exit_code is None:
                 cmd.append("-eu")
             cmd.extend([entry, *arguments])
-        result = subprocess.run(cmd, cwd=workdir, env=env, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL, timeout=15,
+        output = subprocess.PIPE if capture_streams else subprocess.DEVNULL
+        result = subprocess.run(cmd, cwd=workdir, env=env, stdout=output,
+                                stderr=output, timeout=15,
                                 check=curl_exit_code is None)
-        lines = record.read_text(encoding="utf-8-sig").splitlines()
+        lines = []
+        if record.exists() or not capture_streams:
+            lines = record.read_text(encoding="utf-8-sig").splitlines()
         if WINDOWS:
             calls = [[base64.b64decode(arg).decode("utf-8") for arg in line.split("\t")]
                      for line in lines]
         else:
             calls = [json.loads(line) for line in lines]
         payload = payload_record.read_bytes() if payload_record.exists() else None
-        return result.returncode, calls, payload
+        return result, calls, payload
 
 
 class ExampleRequests(unittest.TestCase):
@@ -142,7 +146,13 @@ class ExampleRequests(unittest.TestCase):
         return calls
 
     def capture_payload(self, name, *, curl_exit_code=0):
-        return _run_example(self.stubs, ROOT / name, curl_exit_code=curl_exit_code)
+        result, calls, payload = _run_example(self.stubs, ROOT / name, curl_exit_code=curl_exit_code)
+        return result.returncode, calls, payload
+
+    def capture_diagnostics(self, name, *, curl_exit_code=0):
+        result, calls, _ = _run_example(self.stubs, ROOT / name, curl_exit_code=curl_exit_code,
+                                       capture_streams=True)
+        return result, calls
 
     def query(self, args):
         urls = [arg for arg in args if arg.startswith(("https://", "http://"))]

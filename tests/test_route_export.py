@@ -19,6 +19,7 @@ class RouteExport(unittest.TestCase):
         requests.install_stubs(cls.stubs)
 
     capture = requests.ExampleRequests.capture
+    capture_diagnostics = requests.ExampleRequests.capture_diagnostics
     query = requests.ExampleRequests.query
 
     def run_example(self, folder, name):
@@ -39,9 +40,28 @@ class RouteExport(unittest.TestCase):
                 self.assertEqual(self.query(argv), {"api_key": ["offline-key"]})
                 self.assertEqual(argv[argv.index("--request") + 1], "POST")
                 self.assertEqual(argv[argv.index("--output") + 1], "exported_route.csv")
+                self.assertIn("--silent", argv)
+                self.assertIn("--show-error", argv)
+                self.assertNotIn("--verbose", argv)
+                self.assertNotIn("-v", argv)
                 fields = [argv[i + 1] for i, flag in enumerate(argv) if flag == "--data-urlencode"]
                 self.assertEqual(fields, ["format=csv", "all_custom_fields=True"] +
                                  (["columns=" + column] if column else []))
+
+    def test_required_inputs_fail_on_stderr_without_exposing_values(self):
+        platform, suffix = ("Windows", ".bat") if requests.WINDOWS else ("Linux", ".sh")
+        script = f"API_5/{platform}/Routes/export_route{suffix}"
+        values = {"ROUTE4ME_API_KEY": "offline-export-key", "ROUTE4ME_ROUTE_ID": "A" * 32}
+        for missing in values:
+            with self.subTest(missing=missing), patch.dict(os.environ, values):
+                del os.environ[missing]
+                result, calls = self.capture_diagnostics(script)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(calls, [])
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(f"Set {missing}".encode(), result.stderr)
+                for value in values.values():
+                    self.assertNotIn(value.encode(), result.stderr)
 
 
 if __name__ == "__main__":
