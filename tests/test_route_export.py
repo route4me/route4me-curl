@@ -1,13 +1,16 @@
-"""Capture example requests with a local curl replacement on hosted runners."""
+"""Check route export arguments and output on hosted runners."""
 
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import test_example_requests as requests
+from test_multipart_boundary import capture_server, offline_curl
 
 
 class RouteExport(unittest.TestCase):
@@ -47,6 +50,43 @@ class RouteExport(unittest.TestCase):
                 fields = [argv[i + 1] for i, flag in enumerate(argv) if flag == "--data-urlencode"]
                 self.assertEqual(fields, ["format=csv", "all_custom_fields=True"] +
                                  (["columns=" + column] if column else []))
+
+    def test_native_export_writes_exact_response_bytes(self):
+        curl = shutil.which("curl.exe") or shutil.which("curl")
+        self.assertIsNotNone(curl, "curl is required for the route export regression")
+        route_id = "A" * 32
+        with patch.dict(os.environ, ROUTE4ME_API_KEY="offline-key",
+                        ROUTE4ME_ROUTE_ID=route_id, ROUTE4ME_EXPORT_COLUMN="Route_ID"):
+            argv, _ = self.run_example("Routes", "export_route")
+
+        path = f"/modules/api/v5.0/route-export/{route_id}/export?api_key=offline-key"
+        # Allow only the expected export options before replaying the request on loopback.
+        output_name = "exported_route.csv"
+        self.assertEqual(argv, [
+            "--fail", "--silent", "--show-error", "--request", "POST",
+            "--output", output_name, "--data-urlencode", "format=csv",
+            "--data-urlencode", "all_custom_fields=True", "--data-urlencode",
+            "columns=Route_ID", "https://wh.route4me.com" + path,
+        ])
+        for row_count in (1, 2048):
+            with self.subTest(row_count=row_count), tempfile.TemporaryDirectory() as directory:
+                response = b"Route_ID,Name\r\n" + "test-route,Café 東京\r\n".encode("utf-8") * row_count
+                with capture_server(response) as (server, captured):
+                    local_url = f"http://127.0.0.1:{server.server_port}{path}"
+                    result = subprocess.run(
+                        offline_curl(curl) + argv[:-1] + [local_url],
+                        cwd=directory, check=True, timeout=10, stdin=subprocess.DEVNULL,
+                        capture_output=True,
+                    )
+                    actual_path, _, body = captured.get(timeout=2)
+                    self.assertEqual(actual_path, path)
+                    self.assertEqual(parse_qs(body.decode("ascii"), strict_parsing=True), {
+                        "format": ["csv"], "all_custom_fields": ["True"], "columns": ["Route_ID"],
+                    })
+                    self.assertTrue(captured.empty(), "one request per export")
+                self.assertEqual((Path(directory) / output_name).read_bytes(), response)
+                self.assertEqual(result.stdout, b"")
+                self.assertEqual(result.stderr, b"")
 
     def test_required_inputs_fail_on_stderr_without_exposing_values(self):
         platform, suffix = ("Windows", ".bat") if requests.WINDOWS else ("Linux", ".sh")
