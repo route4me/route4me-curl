@@ -23,7 +23,7 @@ import test_example_requests as requests
 
 
 @contextmanager
-def capture_server():
+def capture_server(response_body=b""):
     captured = queue.Queue()
 
     class Capture(BaseHTTPRequestHandler):
@@ -32,8 +32,10 @@ def capture_server():
             body = self.rfile.read(int(self.headers["Content-Length"]))
             captured.put((self.path, self.headers.get_all("Content-Type"), body))
             self.send_response(200)
-            self.send_header("Content-Length", "0")
+            self.send_header("Content-Length", str(len(response_body)))
             self.end_headers()
+            if response_body:
+                self.wfile.write(response_body)
 
         def log_message(self, *args):
             pass
