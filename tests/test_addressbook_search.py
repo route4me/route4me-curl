@@ -1,6 +1,8 @@
 """Offline coverage for address-book searches and display filters."""
 
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from urllib.parse import urlsplit
 
@@ -27,6 +29,32 @@ class AddressBookSearch(ExampleRequests):
         self.assertEqual(values, ["api_key=11111111111111111111111111111111",
                                   "query=Main Street", "fields=first_name,address_email",
                                   "offset=0", "limit=20", "display=routed"])
+
+    def test_configured_display_search_preserves_complete_argv(self):
+        source = ROOT / self.script("Addressbook_search_with_display")
+        assignment = 'SET "search_text={}"' if WINDOWS else 'search_text="{}"'
+        source_text = source.read_text(encoding="utf-8")
+        sample_line = assignment.format("Main Street") + "\n"
+        self.assertEqual(source_text.count(sample_line), 1)
+
+        with tempfile.TemporaryDirectory(prefix="address search ") as directory:
+            script = Path(directory) / source.name
+            for query in ("50% Main Street & Side Road", ""):
+                with self.subTest(query=query):
+                    # Batch source uses %% to represent one literal percent.
+                    source_query = query.replace("%", "%%") if WINDOWS else query
+                    configured_line = assignment.format(source_query) + "\n"
+                    script.write_text(source_text.replace(sample_line, configured_line), encoding="utf-8")
+                    self.assertEqual(self.capture(script), [[
+                        "-o", "Addressbook_search_with_display_RESPONSE.json", "--get",
+                        "--data-urlencode", "api_key=" + "1" * 32,
+                        "--data-urlencode", "query=" + query,
+                        "--data-urlencode", "fields=first_name,address_email",
+                        "--data-urlencode", "offset=0",
+                        "--data-urlencode", "limit=20",
+                        "--data-urlencode", "display=routed",
+                        "https://api.route4me.com/api.v4/address_book.php",
+                    ]])
 
     def test_existing_field_search(self):
         args = self.request("Addressbook_get_specified_field_contains_specified_text")
@@ -61,6 +89,7 @@ class AddressBookSearch(ExampleRequests):
 
 if __name__ == "__main__":
     unittest.main(defaultTest=["AddressBookSearch.test_display_search",
+                              "AddressBookSearch.test_configured_display_search_preserves_complete_argv",
                               "AddressBookSearch.test_existing_field_search",
                               "AddressBookSearch.test_existing_query_with_limit",
                               "AddressBookSearch.test_existing_group_filter"])
