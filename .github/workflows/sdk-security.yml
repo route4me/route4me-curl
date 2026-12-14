@@ -1,0 +1,49 @@
+name: SDK security
+
+on:
+  pull_request:
+  push:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: '23 5 * * 1'
+
+permissions:
+  actions: read
+  statuses: read
+
+jobs:
+  security:
+    name: SDK security gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # Only check the authenticated receipt. The isolated worker runs Trivy
+      # (HIGH/CRITICAL dependencies, secrets and configuration).
+      # Never run a PR checkout with cloud credentials or print findings here.
+      - name: Require a fresh security result for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          started=$(gh api "$api/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          cutoff=$(date -u -d "$started - 5 minutes" +%s)
+          for attempt in {1..84}; do
+            result=$(gh api "$api/commits/$REVISION/statuses?per_page=100" |
+              jq -r --argjson cutoff "$cutoff" '
+                [.[] | select(.context == "security/sdk-spot" and
+                               .creator.id == 638404 and
+                               (.created_at | fromdateiso8601) >= $cutoff)]
+                | first.state // "pending"')
+            case "$result" in
+              success) echo "Security checks passed for $REVISION"; exit 0 ;;
+              error|failure) echo "::error::Security gate blocked. Consult private scan records."; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "::error::No current security receipt. Check worker admission and rerun."
+          exit 1
